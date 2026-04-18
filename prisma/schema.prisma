@@ -1,0 +1,148 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id              String    @id @default(uuid())
+  email           String    @unique
+  username        String    @unique
+  passwordHash    String
+  firstName       String
+  lastName        String
+  role            String    @default("field_professional")
+  territory       String?
+  isActive        Boolean   @default(true)
+  lastLogin       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  refreshTokens RefreshToken[]
+  auditLogs     AuditLog[]
+
+  @@index([role])
+  @@index([territory])
+}
+
+model RefreshToken {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash     String   @unique
+  expiresAt     DateTime
+  createdAt     DateTime @default(now())
+
+  @@index([userId])
+}
+
+model AuditLog {
+  id            String   @id @default(uuid())
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action        String
+  resourceType  String
+  resourceId    String
+  changes       Json?
+  ipAddress     String?
+  userAgent     String?
+  createdAt     DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([resourceType])
+}
+
+model Family {
+  id              String   @id @default(uuid())
+  familyCode      String   @unique
+  headOfFamily    String
+  headCedulaHash  String
+  municipio       String
+  latitude        Float?
+  longitude       Float?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  members         FamilyMember[]
+  surveys         SurveyResponse[]
+  cases           Case[]
+
+  @@index([municipio])
+}
+
+model FamilyMember {
+  id            String  @id @default(uuid())
+  familyId      String
+  family        Family  @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  fullName      String
+  cedulaHash    String
+  relationship  String
+  age           Int?
+  isActive      Boolean @default(true)
+
+  @@unique([familyId, cedulaHash])
+  @@index([familyId])
+}
+
+model SurveyTemplate {
+  id            String   @id @default(uuid())
+  name          String   @unique
+  version       Int      @default(1)
+  fields        Json
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  responses     SurveyResponse[]
+}
+
+model SurveyResponse {
+  id            String   @id @default(uuid())
+  familyId      String
+  family        Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  templateId    String
+  template      SurveyTemplate @relation(fields: [templateId], references: [id])
+  answers       Json
+  status        String   @default("draft")
+  completedAt   DateTime?
+  createdAt     DateTime @default(now())
+
+  @@index([familyId])
+  @@index([templateId])
+}
+
+model Case {
+  id            String   @id @default(uuid())
+  familyId      String
+  family        Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  caseType      String
+  state         String   @default("nuevo")
+  priority      String   @default("media")
+  lastActivity  DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  interventions Intervention[]
+
+  @@index([familyId])
+  @@index([state])
+}
+
+model Intervention {
+  id            String   @id @default(uuid())
+  caseId        String
+  case          Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  description   String
+  actionType    String
+  createdAt     DateTime @default(now())
+
+  @@index([caseId])
+}
