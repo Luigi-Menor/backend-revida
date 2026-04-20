@@ -5,6 +5,7 @@ import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { FamiliesModule } from './families/families.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { AppService } from './app.service';
     DatabaseModule,
     AuditModule,
     AuthModule,
+    FamiliesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

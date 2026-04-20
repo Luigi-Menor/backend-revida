@@ -122,18 +122,12 @@ export class AuthService {
     }
 
     private generateAccessToken(user: any) {
-        return this.jwtService.sign(
-            {
-                sub: user.id,
-                email: user.email,
-                role: user.role,
-                territory: user.territory,
-            },
-            { 
-                secret: this.config.get('JWT_SECRET'),
-                expiresIn: this.config.get<any>('JWT_EXPIRATION', '15m') 
-            },
-        );
+        return this.jwtService.sign({
+            sub: user.id,
+            email: user.email,
+            role: user.role,
+            territory: user.territory,
+        });
     }
 
     private async generateRefreshToken(userId: string) {
